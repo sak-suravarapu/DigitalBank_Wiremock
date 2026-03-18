@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/accounts/([0-9]+)/transactions"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "accountId": "{{request.pathSegments.[2]}}",
+      "transactions": [
+        {
+          "transactionId": "TXN-001",
+          "date": "2024-03-18",
+          "description": "ATM Withdrawal",
+          "amount": -100.00,
+          "balance": 5000.50,
+          "type": "DEBIT"
+        },
+        {
+          "transactionId": "TXN-002",
+          "date": "2024-03-17",
+          "description": "Salary Credit",
+          "amount": 3500.00,
+          "balance": 5100.50,
+          "type": "CREDIT"
+        },
+        {
+          "transactionId": "TXN-003",
+          "date": "2024-03-16",
+          "description": "Online Purchase",
+          "amount": -50.25,
+          "balance": 1600.50,
+          "type": "DEBIT"
+        }
+      ],
+      "totalCount": 3
+    }
+  }
+}

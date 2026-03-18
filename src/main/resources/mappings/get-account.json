@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/accounts/([0-9]+)"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "accountId": "{{request.pathSegments.[2]}}",
+      "accountNumber": "1234567890",
+      "accountType": "CHECKING",
+      "balance": 5000.50,
+      "currency": "USD",
+      "status": "ACTIVE",
+      "customerId": "CUST-001",
+      "customerName": "John Doe",
+      "openDate": "2024-01-15",
+      "branch": "Main Branch"
+    }
+  }
+}

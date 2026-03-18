@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/transfers",
+    "headers": {
+      "Content-Type": {
+        "equalTo": "application/json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.fromAccount"
+      },
+      {
+        "matchesJsonPath": "$.toAccount"
+      },
+      {
+        "matchesJsonPath": "$.amount"
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "transferId": "{{randomValue length=12 type='ALPHANUMERIC'}}",
+      "fromAccount": "{{jsonPath request.body '$.fromAccount'}}",
+      "toAccount": "{{jsonPath request.body '$.toAccount'}}",
+      "amount": "{{jsonPath request.body '$.amount'}}",
+      "status": "COMPLETED",
+      "timestamp": "{{now format='yyyy-MM-dd HH:mm:ss'}}",
+      "referenceNumber": "REF-{{randomValue length=8 type='NUMERIC'}}"
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "metadata": {
+    "project": "DigitalBank WireMock",
+    "version": "1.0.0",
+    "description": "WireMock API mock definitions for DigitalBank",
+    "exportDate": "2026-03-18",
+    "serverPort": 8080,
+    "baseUrl": "http://localhost:8080",
+    "templateEngine": "Handlebars",
+    "globalTemplating": true
+  },
+  "mappings": [
+    {
+      "name": "Get Account Details",
+      "description": "Retrieves account information by account ID",
+      "endpoint": "GET /api/accounts/{accountId}",
+      "file": "get-account.json",
+      "mapping": {
+        "request": {
+          "method": "GET",
+          "urlPathPattern": "/api/accounts/([0-9]+)"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "jsonBody": {
+            "accountId": "{{request.pathSegments.[2]}}",
+            "accountNumber": "1234567890",
+            "accountType": "CHECKING",
+            "balance": 5000.50,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "customerId": "CUST-001",
+            "customerName": "John Doe",
+            "openDate": "2024-01-15",
+            "branch": "Main Branch"
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": "curl http://localhost:8080/api/accounts/12345",
+          "description": "Get account with ID 12345"
+        }
+      ]
+    },
+    {
+      "name": "Get Account Transactions",
+      "description": "Retrieves transaction history for a specific account",
+      "endpoint": "GET /api/accounts/{accountId}/transactions",
+      "file": "get-transactions.json",
+      "mapping": {
+        "request": {
+          "method": "GET",
+          "urlPathPattern": "/api/accounts/([0-9]+)/transactions"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "jsonBody": {
+            "accountId": "{{request.pathSegments.[2]}}",
+            "transactions": [
+              {
+                "transactionId": "TXN-001",
+                "date": "2024-03-18",
+                "description": "ATM Withdrawal",
+                "amount": -100.00,
+                "balance": 5000.50,
+                "type": "DEBIT"
+              },
+              {
+                "transactionId": "TXN-002",
+                "date": "2024-03-17",
+                "description": "Salary Credit",
+                "amount": 3500.00,
+                "balance": 5100.50,
+                "type": "CREDIT"
+              },
+              {
+                "transactionId": "TXN-003",
+                "date": "2024-03-16",
+                "description": "Online Purchase",
+                "amount": -50.25,
+                "balance": 1600.50,
+                "type": "DEBIT"
+              }
+            ],
+            "totalCount": 3
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": "curl http://localhost:8080/api/accounts/12345/transactions",
+          "description": "Get transactions for account 12345"
+        }
+      ]
+    },
+    {
+      "name": "Create Transfer (Success)",
+      "description": "Creates a new transfer between accounts (successful scenario)",
+      "endpoint": "POST /api/transfers",
+      "file": "create-transfer.json",
+      "mapping": {
+        "request": {
+          "method": "POST",
+          "urlPath": "/api/transfers",
+          "headers": {
+            "Content-Type": {
+              "equalTo": "application/json"
+            }
+          },
+          "bodyPatterns": [
+            {
+              "matchesJsonPath": "$.fromAccount"
+            },
+            {
+              "matchesJsonPath": "$.toAccount"
+            },
+            {
+              "matchesJsonPath": "$.amount"
+            }
+          ]
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "jsonBody": {
+            "transferId": "{{randomValue length=12 type='ALPHANUMERIC'}}",
+            "fromAccount": "{{jsonPath request.body '$.fromAccount'}}",
+            "toAccount": "{{jsonPath request.body '$.toAccount'}}",
+            "amount": "{{jsonPath request.body '$.amount'}}",
+            "status": "COMPLETED",
+            "timestamp": "{{now format='yyyy-MM-dd HH:mm:ss'}}",
+            "referenceNumber": "REF-{{randomValue length=8 type='NUMERIC'}}"
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": "curl -X POST http://localhost:8080/api/transfers -H 'Content-Type: application/json' -d '{\"fromAccount\":\"12345\",\"toAccount\":\"67890\",\"amount\":500.00}'",
+          "description": "Transfer $500 from account 12345 to 67890"
+        }
+      ]
+    },
+    {
+      "name": "Create Transfer (Insufficient Funds)",
+      "description": "Returns error when transfer amount exceeds available balance",
+      "endpoint": "POST /api/transfers",
+      "file": "error-insufficient-funds.json",
+      "mapping": {
+        "request": {
+          "method": "POST",
+          "urlPath": "/api/transfers",
+          "bodyPatterns": [
+            {
+              "matchesJsonPath": "$[?(@.amount > 10000)]"
+            }
+          ]
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "jsonBody": {
+            "error": "INSUFFICIENT_FUNDS",
+            "message": "Account does not have sufficient funds for this transfer",
+            "timestamp": "{{now format='yyyy-MM-dd HH:mm:ss'}}",
+            "details": {
+              "requestedAmount": "{{jsonPath request.body '$.amount'}}",
+              "availableBalance": 5000.50
+            }
+          }
+        },
+        "priority": 1
+      },
+      "examples": [
+        {
+          "request": "curl -X POST http://localhost:8080/api/transfers -H 'Content-Type: application/json' -d '{\"fromAccount\":\"12345\",\"toAccount\":\"67890\",\"amount\":15000.00}'",
+          "description": "Transfer amount exceeding balance triggers error"
+        }
+      ]
+    }
+  ],
+  "features": {
+    "responseTemplating": {
+      "enabled": true,
+      "helpers": [
+        "{{request.pathSegments.[n]}} - Extract path segment by index",
+        "{{jsonPath request.body '$.field'}} - Extract field from request body",
+        "{{randomValue length=N type='ALPHANUMERIC|NUMERIC'}} - Generate random value",
+        "{{now format='yyyy-MM-dd HH:mm:ss'}} - Current timestamp"
+      ]
+    },
+    "requestMatching": {
+      "urlPatterns": [
+        "urlPath - Exact path match",
+        "urlPathPattern - Regex pattern match"
+      ],
+      "bodyMatching": [
+        "matchesJsonPath - JSONPath expression",
+        "matchesJsonPath with filter - JSONPath with condition"
+      ],
+      "headerMatching": [
+        "equalTo - Exact header value match"
+      ]
+    },
+    "priorityMatching": {
+      "description": "Higher priority mappings are matched first",
+      "example": "Error scenarios (priority=1) matched before success scenarios (default priority=5)"
+    }
+  },
+  "usage": {
+    "startServer": "mvn exec:java",
+    "testEndpoints": "./test-apis.sh",
+    "adminUI": "http://localhost:8080/__admin",
+    "importMappings": "Place JSON files in src/main/resources/mappings/ and restart server"
+  }
+}

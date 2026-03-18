@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/transfers",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.amount > 10000)]"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "INSUFFICIENT_FUNDS",
+      "message": "Account does not have sufficient funds for this transfer",
+      "timestamp": "{{now format='yyyy-MM-dd HH:mm:ss'}}",
+      "details": {
+        "requestedAmount": "{{jsonPath request.body '$.amount'}}",
+        "availableBalance": 5000.50
+      }
+    }
+  },
+  "priority": 1
+}
